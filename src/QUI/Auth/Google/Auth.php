@@ -11,6 +11,7 @@ use QUI\Auth\Google\Exception as GoogleException;
 use QUI\Control;
 use QUI\Locale;
 use QUI\Users\AbstractAuthenticator;
+use QUI\Users\Auth\LoginContentSecurityPolicyProviderInterface;
 
 use function is_string;
 
@@ -19,7 +20,7 @@ use function is_string;
  *
  * Authentication handler for Google authentication
  */
-class Auth extends AbstractAuthenticator
+class Auth extends AbstractAuthenticator implements LoginContentSecurityPolicyProviderInterface
 {
     /**
      * User that is to be authenticated
@@ -187,6 +188,19 @@ class Auth extends AbstractAuthenticator
     public static function getLoginControl(): ?Control
     {
         return new QUI\Auth\Google\Controls\Login();
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function getLoginContentSecurityPolicySources(): array
+    {
+        return [
+            'script-src' => ['https://accounts.google.com/gsi/client'],
+            'connect-src' => ['https://accounts.google.com/gsi/'],
+            'frame-src' => ['https://accounts.google.com/gsi/'],
+            'style-src' => ['https://accounts.google.com/gsi/style']
+        ];
     }
 
     /**
