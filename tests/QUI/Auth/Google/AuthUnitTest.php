@@ -71,6 +71,16 @@ class AuthUnitTest extends TestCase
         $this->assertInstanceOf(Login::class, Auth::getLoginControl());
     }
 
+    public function testLoginContentSecurityPolicySourcesAllowGoogleIdentityServices(): void
+    {
+        self::assertSame([
+            'script-src' => ['https://accounts.google.com/gsi/client'],
+            'connect-src' => ['https://accounts.google.com/gsi/'],
+            'frame-src' => ['https://accounts.google.com/gsi/'],
+            'style-src' => ['https://accounts.google.com/gsi/style']
+        ], Auth::getLoginContentSecurityPolicySources());
+    }
+
     public function testAuthDeclaresBooleanResult(): void
     {
         $returnType = (new ReflectionMethod(Auth::class, 'auth'))->getReturnType();
